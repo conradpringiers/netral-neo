@@ -1,4 +1,5 @@
 import type { ProjectKind } from '../model/types';
+import type { ExportBundle } from '../exporter/types';
 
 export interface VaultInfo {
   name: string;
@@ -60,6 +61,7 @@ export interface Host {
     extension: string,
     filterName: string,
   ): Promise<ExportOutcome | null>;
+  exportBundle(bundle: ExportBundle): Promise<ExportOutcome | null>;
   openExternal(url: string): Promise<void>;
   openPath(path: string): Promise<void>;
   revealPath(path: string): Promise<void>;

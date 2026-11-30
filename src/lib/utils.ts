@@ -125,8 +125,8 @@ export function scrollIntoViewSoft(elementId: string): void {
   element.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-export function downloadBlob(filename: string, contents: string, mime: string): void {
-  const blob = new Blob([contents], { type: mime });
+export function downloadBlob(filename: string, contents: string | Uint8Array, mime: string): void {
+  const blob = new Blob([contents as BlobPart], { type: mime });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -135,6 +135,10 @@ export function downloadBlob(filename: string, contents: string, mime: string): 
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export function downloadBytes(filename: string, bytes: Uint8Array, mime: string): void {
+  downloadBlob(filename, bytes, mime);
 }
 
 export function fileExtensionOf(name: string): string {

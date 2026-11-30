@@ -27,6 +27,7 @@ pub fn run() {
             vault::read_external_text,
             vault::read_image_data_url,
             vault::write_export,
+            vault::write_export_bundle,
             vault::open_path,
         ])
         .run(tauri::generate_context!())

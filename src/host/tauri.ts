@@ -133,6 +133,21 @@ export function createTauriHost(): Host {
       return { path: target, downloaded: false };
     },
 
+    async exportBundle(bundle) {
+      const picked = await openDialog({
+        directory: true,
+        multiple: false,
+        title: 'Choose where to save the exported site',
+      });
+      if (!picked || Array.isArray(picked)) return null;
+      const path = await call<string>('write_export_bundle', {
+        parent: picked,
+        name: bundle.name,
+        files: bundle.files,
+      });
+      return { path, downloaded: false };
+    },
+
     async openExternal(url) {
       await openUrl(url);
     },

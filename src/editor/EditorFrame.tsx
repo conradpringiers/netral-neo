@@ -21,8 +21,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { host } from '../host';
-import { buildStandaloneHtml } from '../exporter/html';
-import { cx, focusFieldSoon, formatDate, modKey, sanitizeTitle, stripHtml } from '../lib/utils';
+import { buildExportBundle } from '../exporter/bundle';
+import { cx, focusFieldSoon, formatDate, modKey, stripHtml } from '../lib/utils';
 import { countWords, KIND_META } from '../model/meta';
 import { THEMES, themeById } from '../model/themes';
 import { useAppStore, type Session } from '../state/store';
@@ -201,26 +201,19 @@ export function EditorFrame({
     void store.commitTitle(value);
   };
 
-  const exportHtml = async () => {
+  const exportSite = async () => {
     setExportAnchor(null);
     try {
-      const html = await buildStandaloneHtml(session.doc);
-      const base = sanitizeTitle(session.doc.title || session.name);
-      const fileName =
-        session.kind === 'block'
-          ? 'index.html'
-          : session.kind === 'deck'
-            ? `${base}-slides.html`
-            : `${base}.html`;
-      const outcome = await host.saveExport(fileName, html, 'html', 'HTML file');
+      const bundle = await buildExportBundle(session.doc);
+      const outcome = await host.exportBundle(bundle);
       if (!outcome) return;
       if (outcome.path) {
         const path = outcome.path;
-        store.showToast('Exported', 'default', 'Open', () => {
+        store.showToast('Exported to a folder', 'default', 'Open', () => {
           void host.openPath(path);
         });
       } else {
-        store.showToast('HTML file downloaded');
+        store.showToast('Export downloaded as a zip');
       }
     } catch (error) {
       store.showToast(error instanceof Error ? error.message : 'Could not export this file.', 'error');
@@ -428,12 +421,12 @@ export function EditorFrame({
             icon={Download}
             label={
               session.kind === 'deck'
-                ? 'Export slideshow (HTML)'
+                ? 'Export slideshow…'
                 : session.kind === 'block'
-                  ? 'Export block (HTML)'
-                  : 'Export doc (HTML)'
+                  ? 'Export site…'
+                  : 'Export doc…'
             }
-            onClick={() => void exportHtml()}
+            onClick={() => void exportSite()}
           />
         </Menu>
       </Popover>

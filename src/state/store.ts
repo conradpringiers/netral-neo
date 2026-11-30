@@ -62,6 +62,7 @@ interface StoreState {
   toast: Toast | null;
   dropActive: boolean;
   examMode: boolean;
+  imagePrompt: { id: number; title: string } | null;
 
   boot(): Promise<void>;
   chooseVault(): Promise<void>;
@@ -89,6 +90,8 @@ interface StoreState {
   deleteSlide(id: string): void;
   setActiveSlide(id: string | null): void;
   insertImageAtEnd(image: ImageAsset): void;
+  requestImage(title?: string): Promise<ImageAsset | null>;
+  resolveImage(asset: ImageAsset | null): void;
   setTitle(title: string): void;
   commitTitle(title: string): Promise<void>;
   undo(): void;
@@ -103,6 +106,8 @@ interface StoreState {
 let saveTimer: number | undefined;
 let lastPushAt = 0;
 let lastPushKey = '';
+let imageRequest: ((asset: ImageAsset | null) => void) | null = null;
+let imagePromptId = 0;
 
 function clearSaveTimer() {
   if (saveTimer !== undefined) {
@@ -178,6 +183,7 @@ export const useAppStore = create<StoreState>()(
     toast: null,
     dropActive: false,
     examMode: false,
+    imagePrompt: null,
 
     async boot() {
       try {
@@ -694,6 +700,27 @@ export const useAppStore = create<StoreState>()(
           doc.blocks.push(imageBlock(image.src));
         }
       });
+    },
+
+    requestImage(title = 'Add an image') {
+      imageRequest?.(null);
+      return new Promise<ImageAsset | null>((resolve) => {
+        imageRequest = resolve;
+        imagePromptId += 1;
+        const id = imagePromptId;
+        set((state) => {
+          state.imagePrompt = { id, title };
+        });
+      });
+    },
+
+    resolveImage(asset) {
+      const resolve = imageRequest;
+      imageRequest = null;
+      set((state) => {
+        state.imagePrompt = null;
+      });
+      resolve?.(asset);
     },
 
     setTitle(title) {

@@ -14,6 +14,7 @@ import { HomeScreen } from './HomeScreen';
 import { Logo } from './Logo';
 import { Onboarding } from './Onboarding';
 import { TitleBar } from './TitleBar';
+import { ImageSourceModal } from '../ui/ImageSourceModal';
 
 function EditorScreen() {
   const kind = useAppStore((state) => state.session?.kind);
@@ -310,6 +311,7 @@ export function App() {
         )}
       </main>
       <ToastView />
+      <ImageSourceModal />
       {!examMode ? <DropOverlay /> : null}
       {host.isDesktop ? <ResizeHandles /> : null}
     </div>

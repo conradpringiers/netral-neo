@@ -108,29 +108,23 @@ export function BlockEditor({
   };
 
   const chooseImage = async (id: string, index?: number) => {
-    try {
-      const image = await host.pickImage();
-      if (!image) return;
-      if (index !== undefined) {
-        const session = useAppStore.getState().session;
-        const block = session ? findBlockInDocument(session.doc, id) : null;
-        if (block?.type === 'gallery') {
-          patchBlock(id, {
-            items: block.items.map((item, position) =>
-              position === index
-                ? { ...item, image: { src: image.dataUrl, alt: image.name } }
-                : item,
-            ),
-          });
-          return;
-        }
+    const asset = await useAppStore
+      .getState()
+      .requestImage(index !== undefined ? 'Choose a gallery image' : 'Add an image');
+    if (!asset) return;
+    if (index !== undefined) {
+      const session = useAppStore.getState().session;
+      const block = session ? findBlockInDocument(session.doc, id) : null;
+      if (block?.type === 'gallery') {
+        patchBlock(id, {
+          items: block.items.map((item, position) =>
+            position === index ? { ...item, image: asset } : item,
+          ),
+        });
+        return;
       }
-      patchBlock(id, { image: { src: image.dataUrl, alt: image.name } });
-    } catch (error) {
-      useAppStore
-        .getState()
-        .showToast(error instanceof Error ? error.message : 'Could not add that image.', 'error');
     }
+    patchBlock(id, { image: asset });
   };
 
   const focusSibling = (blockId: string, direction: 'up' | 'down') => {

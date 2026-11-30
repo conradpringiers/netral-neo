@@ -25,6 +25,7 @@ import { KIND_META } from '../model/meta';
 import { preparePastedDocument } from '../model/importDocument';
 import { KIND_PLURAL, PROJECT_EXTENSIONS, type ProjectKind } from '../model/types';
 import { useAppStore } from '../state/store';
+import { APP_VERSION } from '../version';
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '../ui/Menu';
 import { Modal } from '../ui/Modal';
 import { Popover } from '../ui/Popover';
@@ -229,16 +230,6 @@ export function HomeScreen() {
           <div className="home-head-actions">
             <button
               type="button"
-              className="btn btn-sm home-ai"
-              onClick={() => {
-                setAiError(null);
-                setAiOpen(true);
-              }}
-            >
-              <Sparkles size={14} /> Paste with AI
-            </button>
-            <button
-              type="button"
               className="btn btn-primary btn-lg home-new"
               onClick={(event) => setNewAnchor(event.currentTarget)}
             >
@@ -375,11 +366,16 @@ export function HomeScreen() {
             <Folder size={12} />
             {host.demo ? 'Demo vault — changes live in memory' : vault?.path}
           </span>
-          {!host.demo ? (
-            <button type="button" onClick={() => void store.chooseVault()}>
-              Change folder
-            </button>
-          ) : null}
+          <div className="home-foot-right">
+            {!host.demo ? (
+              <button type="button" onClick={() => void store.chooseVault()}>
+                Change folder
+              </button>
+            ) : null}
+            <span className="home-foot-version" title={`Netral Neo ${APP_VERSION}`}>
+              v{APP_VERSION}
+            </span>
+          </div>
         </footer>
       </div>
 
@@ -401,6 +397,16 @@ export function HomeScreen() {
           <MenuItem icon={Globe2} label="Block" hint="One page" onClick={() => create('block')} />
           <MenuItem icon={FileText} label="Doc" hint="Long form" onClick={() => create('doc')} />
           <MenuSeparator />
+          <MenuItem
+            icon={Sparkles}
+            label="Paste with AI"
+            hint="Import"
+            onClick={() => {
+              setNewAnchor(null);
+              setAiError(null);
+              setAiOpen(true);
+            }}
+          />
           <MenuItem
             icon={Calculator}
             label="Calc"

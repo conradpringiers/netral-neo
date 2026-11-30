@@ -1,7 +1,6 @@
 import { Image as ImageIcon, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { memo, useRef, useState } from 'react';
 import { cx, focusFieldSoon } from '../lib/utils';
-import { host } from '../host';
 import { slideLabel } from '../model/factory';
 import { moveItem } from '../model/parse';
 import type { NetralDoc, Slide } from '../model/types';
@@ -53,21 +52,14 @@ export function DeckEditor() {
 
   const chooseBackground = async () => {
     if (!active) return;
-    try {
-      const image = await host.pickImage();
-      if (!image) return;
-      store.patchSlide(active.id, {
-        background: {
-          image: { src: image.dataUrl, alt: image.name },
-          overlay: background?.overlay ?? 0.62,
-        },
-      });
-    } catch (error) {
-      store.showToast(
-        error instanceof Error ? error.message : 'Could not add that image.',
-        'error',
-      );
-    }
+    const asset = await store.requestImage('Choose a slide background');
+    if (!asset) return;
+    store.patchSlide(active.id, {
+      background: {
+        image: asset,
+        overlay: background?.overlay ?? 0.62,
+      },
+    });
   };
 
   const setOverlay = (value: number) => {

@@ -554,6 +554,95 @@ pub fn write_export(path: String, contents: String) -> Result<(), String> {
     atomic_write(Path::new(&path), contents.as_bytes())
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportFile {
+    pub path: String,
+    pub contents: String,
+    pub encoding: String,
+}
+
+fn safe_relative_path(raw: &str) -> Result<PathBuf, String> {
+    let path = Path::new(raw);
+    if path.is_absolute() {
+        return Err("Invalid export path".into());
+    }
+    let mut output = PathBuf::new();
+    for component in path.components() {
+        match component {
+            std::path::Component::Normal(part) => output.push(part),
+            std::path::Component::CurDir => {}
+            _ => return Err("Invalid export path".into()),
+        }
+    }
+    if output.as_os_str().is_empty() {
+        return Err("Invalid export path".into());
+    }
+    Ok(output)
+}
+
+fn sanitize_export_name(name: &str) -> String {
+    let cleaned: String = name
+        .chars()
+        .map(|c| match c {
+            '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' => '-',
+            _ => c,
+        })
+        .collect();
+    let trimmed = cleaned.trim().trim_end_matches('.').to_string();
+    if trimmed.is_empty() {
+        "Netral export".to_string()
+    } else {
+        trimmed
+    }
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub fn write_export_bundle(
+    parent: String,
+    name: String,
+    files: Vec<ExportFile>,
+) -> Result<String, String> {
+    let parent_path = PathBuf::from(&parent);
+    if !parent_path.is_dir() {
+        return Err("Choose an existing folder for the export".into());
+    }
+
+    let base = sanitize_export_name(&name);
+    let mut folder = parent_path.join(&base);
+    let mut index = 2;
+    while folder.exists() {
+        folder = parent_path.join(format!("{base} {index}"));
+        index += 1;
+        if index > 999 {
+            return Err("Could not find a free folder name".into());
+        }
+    }
+    fs::create_dir_all(&folder).map_err(|e| format!("Could not create the export folder: {e}"))?;
+
+    for file in files {
+        let relative = safe_relative_path(&file.path)?;
+        let destination = folder.join(relative);
+        if let Some(parent_dir) = destination.parent() {
+            fs::create_dir_all(parent_dir)
+                .map_err(|e| format!("Could not create a folder: {e}"))?;
+        }
+        let bytes = if file.encoding == "base64" {
+            base64::engine::general_purpose::STANDARD
+                .decode(file.contents.as_bytes())
+                .map_err(|_| "Invalid base64 in export".to_string())?
+        } else {
+            file.contents.into_bytes()
+        };
+        if bytes.len() as u64 > MAX_EXPORT_BYTES {
+            return Err("An exported file is too large".into());
+        }
+        fs::write(&destination, bytes).map_err(|e| format!("Could not write export file: {e}"))?;
+    }
+
+    Ok(folder.to_string_lossy().to_string())
+}
+
 /// Opens a file with the system default application. Called only with paths the
 /// user explicitly picked (exports) or files inside the vault.
 #[tauri::command]

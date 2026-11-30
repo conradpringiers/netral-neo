@@ -79,18 +79,34 @@ opened or exported.
 An image is:
 
 ```json
-{
-  "src": "data:image/png;base64,…",
-  "alt": "Optional description",
-  "caption": "Optional caption"
-}
+{ "src": "https://example.com/photo.jpg", "alt": "Optional description", "caption": "Optional caption" }
 ```
 
-`src` must be a `data:image/...` URL, an `http(s)://` URL, or a `blob:` URL.
-Anything else is dropped. Images can be left out; empty image blocks are skipped.
+`src` can be:
 
-For AI-generated documents, prefer **no images** (omit `image` fields or use
-`null`) unless you have a real data URL. The document stays fully valid.
+| Source | Stored in the document? | Notes |
+| --- | --- | --- |
+| `https://…` or `http://…` | **No** | The image stays on its server and is fetched when the page is displayed or exported. Keep the URL stable. |
+| `data:image/…;base64,…` | Yes | Uploaded files. Exports move these into `assets/img/` as real files. |
+
+An online image is just a URL — nothing is copied. That keeps documents small and is perfect for AI-written documents. Hotlink protection, CORS proxies and disappearing files are the host's responsibility: if the server blocks the request, the image will be broken.
+
+For AI-generated documents, prefer **online `https://` URLs** (or omit `image` fields entirely). Use `data:` only when you have actual image bytes.
+
+`src` must be an `http(s)://`, `data:image/…`, or `blob:` URL. Anything else is dropped. Empty image blocks are skipped.
+
+Example with an online image:
+
+```json
+{
+  "type": "image",
+  "image": {
+    "src": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600",
+    "alt": "A quiet mountain road",
+    "caption": "Photo: Unsplash"
+  }
+}
+```
 
 ## Themes
 
@@ -238,7 +254,7 @@ Each item is `{ "text": string, "checked"?: boolean }`. `checked` is only used b
 #### `image`
 
 ```json
-{ "type": "image", "image": { "src": "data:image/png;base64,…", "alt": "A view", "caption": "Optional" } }
+{ "type": "image", "image": { "src": "https://example.com/photo.jpg", "alt": "A view", "caption": "Optional" } }
 ```
 
 #### `callout`
@@ -347,8 +363,8 @@ Rendered as-is, without syntax highlighting.
 
 ```json
 { "type": "gallery", "columns": 2, "items": [
-  { "image": { "src": "data:image/png;base64,…" } },
-  { "image": { "src": "data:image/jpeg;base64,…" } }
+  { "image": { "src": "https://example.com/one.jpg" } },
+  { "image": { "src": "https://example.com/two.jpg" } }
 ]}
 ```
 
@@ -398,11 +414,11 @@ These are meant for `kind: "block"`, though they also render inside docs.
   "subtitle": "A calm, focused place to shape your next idea.",
   "primaryLabel": "Get started",
   "secondaryLabel": "Learn more",
-  "image": null
+  "image": { "src": "https://example.com/hero.jpg", "alt": "Product view" }
 }
 ```
 
-`image` can be `null` or an image object.
+`image` can be `null`, an online image object, or a data-URL image object.
 
 #### `features`
 
@@ -612,7 +628,10 @@ Follow the schema in syntax.md:
 - Every block is an object with a "type" and the fields documented for it.
 - Text fields accept only the inline HTML subset: strong, em, u, s, code,
   mark, a, br, span.
-- Do not invent block types, fields, or image URLs. Omit images or use null.
+- Image "src" may be an online https:// URL (recommended: nothing is stored)
+  or a data:image base64 URL. Use online URLs for real photos; omit images
+  when you do not have one. Hotlinking may be blocked by some hosts.
+- Do not invent block types or fields.
 
 Write a <deck|block|doc> titled "<title>" in the "<theme>" theme.
 
@@ -632,6 +651,9 @@ Brief:
 - **Missing `format` / `version` / dates** are filled in.
 - **Unknown block types are skipped** rather than breaking the document.
 - **Old theme names** are migrated automatically.
+- **Online image URLs are kept as links.** They are not downloaded or inlined;
+  the exported folder references the original URL. Uploaded (data URL) images
+  are written to `assets/img/`.
 - **Wrong field types fall back to defaults** (for example, an unknown chart
   `variant` becomes `bar`; an unknown `tone` becomes `plain`).
 

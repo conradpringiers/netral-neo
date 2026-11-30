@@ -1,5 +1,6 @@
 import type { ProjectKind } from '../model/types';
-import { baseName, downloadBlob, fileExtensionOf, sanitizeTitle } from '../lib/utils';
+import { baseName, downloadBlob, downloadBytes, fileExtensionOf, sanitizeTitle } from '../lib/utils';
+import { base64ToBytes, createZip } from '../lib/zip';
 import { createDocument } from '../model/factory';
 import { templateById } from '../model/templates';
 import { serializeDocument } from '../model/parse';
@@ -382,6 +383,18 @@ export function createBrowserHost(): Host {
       return { path: null, downloaded: true };
     },
 
+    async exportBundle(bundle) {
+      const entries = bundle.files.map((file) => ({
+        path: file.path,
+        data:
+          file.encoding === 'base64'
+            ? base64ToBytes(file.contents)
+            : new TextEncoder().encode(file.contents),
+      }));
+      downloadBytes(`${bundle.name}.zip`, createZip(entries), 'application/zip');
+      return { path: null, downloaded: true };
+    },
+
     async openExternal(url) {
       window.open(url, '_blank', 'noopener,noreferrer');
     },
@@ -561,6 +574,17 @@ function createDemoHost(): Host {
     },
     async saveExport(defaultName, contents) {
       downloadBlob(defaultName, contents, 'text/html');
+      return { path: null, downloaded: true };
+    },
+    async exportBundle(bundle) {
+      const entries = bundle.files.map((file) => ({
+        path: file.path,
+        data:
+          file.encoding === 'base64'
+            ? base64ToBytes(file.contents)
+            : new TextEncoder().encode(file.contents),
+      }));
+      downloadBytes(`${bundle.name}.zip`, createZip(entries), 'application/zip');
       return { path: null, downloaded: true };
     },
     async openExternal(url) {

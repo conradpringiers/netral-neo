@@ -6,6 +6,7 @@
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Local first](https://img.shields.io/badge/local--first-no%20account-3b8f5a)](https://github.com/conradpringiers/netral-neo)
+[![Version](https://img.shields.io/badge/version-1.0.1-2f6fed)](https://github.com/conradpringiers/netral-neo/releases)
 
 Netral Neo is a complete rethink of [Netral](https://github.com/conradpringiers/Netral-Apps). There is no code editor and no syntax to learn — just blocks, drag and drop, and a folder you own. It is built as a desktop app with Tauri 2 and also runs in the browser.
 
@@ -18,6 +19,7 @@ Netral Neo is a complete rethink of [Netral](https://github.com/conradpringiers/
 - [Starting anything](#starting-anything)
 - [Calc](#calc)
 - [Themes](#themes)
+- [Images](#images)
 - [Exam mode](#exam-mode)
 - [What is in this first version](#what-is-in-this-first-version)
 - [Getting started](#getting-started)
@@ -50,9 +52,9 @@ Nine new elements are available everywhere: **tables, charts, timelines, cards, 
 
 ## Written by AI
 
-Netral can open a document written elsewhere. Click **✨ Paste with AI** on the home screen, paste the JSON an external AI produced, and Netral **detects whether it is a deck, a block or a doc**, then opens it in the editor. Nothing is added to your vault until you choose **Add to vault**.
+Netral can open a document written elsewhere. Open **New → Paste with AI**, paste the JSON an external AI produced, and Netral **detects whether it is a deck, a block or a doc**, then opens it in the editor. Nothing is added to your vault until you choose **Add to vault**.
 
-It accepts the native Netral format directly, with or without a Markdown code fence, and infers the kind when it is missing. A focused syntax reference — every field, every block type, every theme, inline HTML rules, complete examples and a ready-to-use AI prompt — lives in **[syntax.md](syntax.md)**.
+It accepts the native Netral format directly, with or without a Markdown code fence, and infers the kind when it is missing. A focused syntax reference — every field, every block type, every theme, inline HTML rules, **online image URLs**, complete examples and a ready-to-use AI prompt — lives in **[syntax.md](syntax.md)**.
 
 ![Paste with AI](assets/screens/ai-import.png)
 
@@ -103,6 +105,17 @@ A theme is more than a colour palette. It changes the type, the case of titles a
 
 ![Themes](assets/screens/themes.png)
 
+## Images
+
+Every image field — image blocks, hero media, gallery slots and slide backgrounds — offers two sources:
+
+- **Upload from computer** → the image is stored inside the document as a data URL, so the file stays self-contained.
+- **Use an image URL** → the image is **not stored**. Netral keeps the `https://…` address and fetches it live, in the app and in exports. Documents stay small and AI-written documents can reference real photos without embedding bytes.
+
+Online images are linked, not downloaded. If a host blocks hotlinking or the image disappears, the page shows a broken image. Exports keep the URL as-is; uploaded images are written to `assets/img/`.
+
+![Image source](assets/screens/image-source.png)
+
 ## Exam mode
 
 A focused writing mode for docs. It hides the window chrome, the toolbar and the rail, leaving only the page, a quiet word count and one way out.
@@ -116,6 +129,7 @@ A focused writing mode for docs. It hides the window chrome, the toolbar and the
 - First-run onboarding: choose a folder for your Netral vault. Projects are plain files inside it — no database, no account, no cloud.
 - Home screen with a chronological, searchable file list, kind filters and the icon of each tool.
 - Drop a `.netdeck`, `.netblock` or `.netdoc` file anywhere to open it **without** adding it to your vault. Add it later in one click.
+- Add an image by uploading it **or by pasting an online image URL**; online images are linked, never copied.
 - New projects open with a blank/template chooser. The gallery builds the project with the chosen theme and content on the same file — nothing extra is stored.
 - A built-in calculator lives in the same window, without creating a file.
 - Custom window chrome: a rounded, transparent window on desktop with discreet controls and light/dark/system appearance.
@@ -173,8 +187,8 @@ A focused writing mode for docs. It hides the window chrome, the toolbar and the
 - Undo/redo at the document level, autosave status, keyboard shortcuts.
 - Exports:
   - **Print / PDF preview** with correct page sizes (landscape slides, one per page).
-  - **Standalone HTML** for docs and blocks.
-  - **Self-contained slideshow HTML** with keyboard navigation, for opening decks anywhere or embedding in a web player later.
+  - **A real website bundle**: `index.html`, `styles.css`, `app.js` (decks/docs) and an `assets/` folder for fonts and uploaded images. On desktop Netral writes a folder; in the browser it downloads a `.zip`.
+  - Online images stay linked to their original URL, so a page can use live photos without bloating the export.
 
 > Luate is intentionally not part of Neo yet.
 
@@ -244,7 +258,7 @@ src/
   calc/         Expression parser, evaluator and the 2D plot plane
   editor/       Block editor, slash menu, markdown, inline formatting, deck/doc/block editors
   renderer/     Pure rendering engine (no editor or Tauri imports)
-  exporter/     Standalone HTML generation (server-rendered React + inlined CSS)
+  exporter/     Export bundles (server-rendered React, separate CSS/JS, assets)
   model/        Document types, factories, templates, parser/normalizer, themes
   host/         Vault abstraction: Tauri commands or browser File System Access
   state/        Zustand store (autosave, history, navigation, exam mode, toasts)
@@ -284,7 +298,15 @@ Themes are plain data (`src/model/themes.ts`). All document styling is driven by
 ## Export & portability
 
 - **Print / PDF** opens a print preview with a correctly sized page (`297×167 mm` landscape for slides, A4 for docs and blocks). The system print dialog can save a real PDF.
-- **HTML** exports a single file. Docs and blocks are static; decks include a tiny, dependency-free player. The exact font files used by the theme are embedded as data URLs, so exports make **no network request** and look identical to the app offline.
+- **Website export** writes a clean bundle instead of one giant file:
+  - `index.html` — the page or the slideshow player
+  - `styles.css` — all theme, app and page CSS
+  - `app.js` — the deck player or the doc print button (only when needed)
+  - `assets/img/` — uploaded images, deduplicated by content
+  - `assets/fonts/` — the exact font files used by the theme
+  - `README.txt` — a short note about the bundle
+- On desktop, the bundle is written to a new folder inside the folder you choose. In the browser, it downloads as a `.zip`.
+- Online image URLs are kept in the HTML as links; they are not downloaded. Uploaded images are extracted as real files, so the bundle needs no network request for them.
 - The same renderer powers the in-app preview, the site's Preview mode and the exported file, so what you see is what the file contains.
 
 ![Site preview](assets/screens/site-preview.png) ![Exported site](assets/screens/site-export.png)
@@ -300,11 +322,12 @@ Themes are plain data (`src/model/themes.ts`). All document styling is driven by
 
 ## Notes
 
-- This is the foundation release (`0.1.0`). The file format is versioned (`version: 1`) and normalized defensively on open, so older files keep working as the editor grows. Theme ids from older files are migrated automatically (Latte → Editorial, Ocean/Aurora → Tide, Sunset → Bloom).
+- This is release **1.0.1**. The file format is versioned (`version: 1`) and normalized defensively on open, so older files keep working as the editor grows. Theme ids from older files are migrated automatically (Latte → Editorial, Ocean/Aurora → Tide, Sunset → Bloom).
 - Netral is designed for desktop. The browser build is intentionally a companion: Chrome/Edge can write to a folder, while other browsers fall back to the in-memory demo.
-- No account, telemetry or network dependency is required to edit. Exported HTML embeds its fonts, so it opens identically offline.
+- No account, telemetry or network dependency is required to edit. Exports embed fonts and uploaded images; only **online image URLs** require a connection, by design.
 - Calc never creates or modifies a vault file; leaving it discards the scratchpad.
 - The More menu is tool-aware: presentations can start from it, docs expose exam mode and word count, blocks show their section count.
+- See [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 ---
 

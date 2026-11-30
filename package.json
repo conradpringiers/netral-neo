@@ -1,7 +1,7 @@
 {
   "name": "netral-neo",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.1",
   "description": "Netral Neo — a quiet, local-first suite for decks, blocks and docs.",
   "type": "module",
   "scripts": {
