@@ -1,0 +1,165 @@
+:root {
+  --ui-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ui-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg: #fbfbfa;
+  --bg-subtle: #f4f3ef;
+  --surface: #ffffff;
+  --canvas: #f2f1ec;
+  --fg: #33322e;
+  --fg-strong: #1b1a17;
+  --muted: #78766e;
+  --faint: #a5a29a;
+  --line: #eceae4;
+  --line-strong: #dedbd4;
+  --hover: #f1f0eb;
+  --active: #e9e7e1;
+
+  --accent: #5b57d1;
+  --accent-fg: #ffffff;
+  --accent-soft: #eeedfb;
+  --danger: #ce4a3e;
+  --danger-soft: #fbedeb;
+  --ok: #2f8f6b;
+
+  --kind-deck: #6a5cf0;
+  --kind-deck-soft: #eeecfe;
+  --kind-site: #0f9a86;
+  --kind-site-soft: #e3f6f1;
+  --kind-doc: #b9822a;
+  --kind-doc-soft: #fbf2e1;
+  --kind-calc: #3d6fb0;
+  --kind-calc-soft: #e9f0fa;
+
+  --calc-c1: #6a5cf0;
+  --calc-c2: #0f9a86;
+  --calc-c3: #c07a1f;
+  --calc-c4: #c14b60;
+  --calc-c5: #3d6fb0;
+  --calc-c6: #8a5bb8;
+
+  --logo-bg: #1b1a17;
+  --logo-fg: #f5f1e7;
+  --logo-accent: #8f82ff;
+
+  --r-xs: 5px;
+  --r-sm: 7px;
+  --r-md: 9px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(27, 26, 23, 0.06), 0 1px 1px rgba(27, 26, 23, 0.03);
+  --shadow-md: 0 10px 30px -18px rgba(27, 26, 23, 0.28), 0 2px 8px -4px rgba(27, 26, 23, 0.08);
+  --shadow-lg: 0 30px 70px -30px rgba(27, 26, 23, 0.35), 0 10px 24px -16px rgba(27, 26, 23, 0.15);
+
+  --titlebar-h: 46px;
+  --toolbar-h: 52px;
+
+  --z-titlebar: 60;
+  --z-popover: 120;
+  --z-toolbar: 140;
+  --z-modal: 200;
+  --z-present: 300;
+  --z-print: 400;
+  --z-toast: 500;
+
+  color-scheme: light;
+}
+
+:root[data-appearance='dark'] {
+  --bg: #171715;
+  --bg-subtle: #121211;
+  --surface: #1f1e1c;
+  --canvas: #121211;
+  --fg: #e7e4de;
+  --fg-strong: #f8f5ef;
+  --muted: #a09d95;
+  --faint: #7b7871;
+  --line: #2b2a27;
+  --line-strong: #3a3834;
+  --hover: #232220;
+  --active: #2c2a27;
+
+  --accent: #a99fff;
+  --accent-fg: #17131f;
+  --accent-soft: #272238;
+  --danger: #f08176;
+  --danger-soft: #331e1b;
+  --ok: #63c79b;
+
+  --kind-deck: #a99fff;
+  --kind-deck-soft: #262238;
+  --kind-site: #64d6bf;
+  --kind-site-soft: #15302c;
+  --kind-doc: #e2b464;
+  --kind-doc-soft: #32281a;
+  --kind-calc: #8fb6ee;
+  --kind-calc-soft: #1b2536;
+
+  --calc-c1: #a99fff;
+  --calc-c2: #64d6bf;
+  --calc-c3: #e2b464;
+  --calc-c4: #f08176;
+  --calc-c5: #8fb6ee;
+  --calc-c6: #c9a2ea;
+
+  --logo-bg: #f3eee3;
+  --logo-fg: #1b1a17;
+  --logo-accent: #6d5cf0;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 14px 34px -20px rgba(0, 0, 0, 0.8), 0 2px 8px -4px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 34px 80px -34px rgba(0, 0, 0, 0.9), 0 12px 30px -18px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-appearance='system'] {
+    --bg: #171715;
+    --bg-subtle: #121211;
+    --surface: #1f1e1c;
+    --canvas: #121211;
+    --fg: #e7e4de;
+    --fg-strong: #f8f5ef;
+    --muted: #a09d95;
+    --faint: #7b7871;
+    --line: #2b2a27;
+    --line-strong: #3a3834;
+    --hover: #232220;
+    --active: #2c2a27;
+
+    --accent: #a99fff;
+    --accent-fg: #17131f;
+    --accent-soft: #272238;
+    --danger: #f08176;
+    --danger-soft: #331e1b;
+    --ok: #63c79b;
+
+    --kind-deck: #a99fff;
+    --kind-deck-soft: #262238;
+    --kind-site: #64d6bf;
+    --kind-site-soft: #15302c;
+    --kind-doc: #e2b464;
+    --kind-doc-soft: #32281a;
+    --kind-calc: #8fb6ee;
+    --kind-calc-soft: #1b2536;
+
+    --calc-c1: #a99fff;
+    --calc-c2: #64d6bf;
+    --calc-c3: #e2b464;
+    --calc-c4: #f08176;
+    --calc-c5: #8fb6ee;
+    --calc-c6: #c9a2ea;
+
+    --logo-bg: #f3eee3;
+    --logo-fg: #1b1a17;
+    --logo-accent: #6d5cf0;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 14px 34px -20px rgba(0, 0, 0, 0.8), 0 2px 8px -4px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 34px 80px -34px rgba(0, 0, 0, 0.9), 0 12px 30px -18px rgba(0, 0, 0, 0.6);
+
+    color-scheme: dark;
+  }
+}
