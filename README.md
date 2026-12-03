@@ -6,7 +6,7 @@
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Local first](https://img.shields.io/badge/local--first-no%20account-3b8f5a)](https://github.com/conradpringiers/netral-neo)
-[![Version](https://img.shields.io/badge/version-1.0.1-2f6fed)](https://github.com/conradpringiers/netral-neo/releases)
+[![Version](https://img.shields.io/badge/version-1.0.2-2f6fed)](https://github.com/conradpringiers/netral-neo/releases)
 
 Netral Neo is a complete rethink of [Netral](https://github.com/conradpringiers/Netral-Apps). There is no code editor and no syntax to learn — just blocks, drag and drop, and a folder you own. It is built as a desktop app with Tauri 2 and also runs in the browser.
 
@@ -322,7 +322,7 @@ Themes are plain data (`src/model/themes.ts`). All document styling is driven by
 
 ## Notes
 
-- This is release **1.0.1**. The file format is versioned (`version: 1`) and normalized defensively on open, so older files keep working as the editor grows. Theme ids from older files are migrated automatically (Latte → Editorial, Ocean/Aurora → Tide, Sunset → Bloom).
+- This is release **1.0.2**. The file format is versioned (`version: 1`) and normalized defensively on open, so older files keep working as the editor grows. Theme ids from older files are migrated automatically (Latte → Editorial, Ocean/Aurora → Tide, Sunset → Bloom).
 - Netral is designed for desktop. The browser build is intentionally a companion: Chrome/Edge can write to a folder, while other browsers fall back to the in-memory demo.
 - No account, telemetry or network dependency is required to edit. Exports embed fonts and uploaded images; only **online image URLs** require a connection, by design.
 - Calc never creates or modifies a vault file; leaving it discards the scratchpad.

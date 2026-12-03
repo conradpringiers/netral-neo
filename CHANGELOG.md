@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2 — 2026-11-30
+
+### macOS
+
+- Fixed a case-insensitive filesystem build failure. `FindReplace.tsx` sat next to
+  `findReplace.ts`, so TypeScript resolved `./FindReplace` to the utility on
+  macOS and reported `TS1261` (“differs only in casing”). The component is now
+  `FindReplaceBar.tsx`, which removes the ambiguity on macOS, Windows and Linux.
+- No functional or file-format changes.
+
 ## 1.0.1 — 2026-11-30
 
 ### AI authoring

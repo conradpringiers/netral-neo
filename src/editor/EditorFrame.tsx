@@ -31,7 +31,7 @@ import { Menu, MenuItem, MenuSeparator } from '../ui/Menu';
 import { Modal } from '../ui/Modal';
 import { Popover } from '../ui/Popover';
 import { firstFieldOfDocument } from './fields';
-import { FindReplace } from './FindReplace';
+import { FindReplace } from './FindReplaceBar';
 import { PrintPreview } from './PrintPreview';
 import { SelectionToolbar } from './SelectionToolbar';
 

@@ -1,6 +1,6 @@
 [package]
 name = "netral"
-version = "1.0.1"
+version = "1.0.2"
 description = "Netral Neo — a quiet, local-first creative suite"
 authors = ["Conrad Pringiers"]
 edition = "2021"
